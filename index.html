@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omar Mohamed Portfolio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial;
+}
+
+body {
+    background: #0a0a0a;
+    color: white;
+}
+
+nav {
+    background: #111;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #00f7ff;
+}
+
+.hero {
+    text-align: center;
+    padding: 40px;
+}
+
+.hero img {
+    width: 150px;
+    border-radius: 50%;
+    border: 3px solid #00f7ff;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 10px #00f7ff; }
+    to { box-shadow: 0 0 30px #00f7ff; }
+}
+
+.hero h1 {
+    margin-top: 15px;
+}
+
+section {
+    padding: 30px;
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #00f7ff;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.card {
+    background: #111;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img, .card video {
+    width: 100%;
+    border-radius: 10px;
+}
+
+/* 🔥 تصغير الفيديو */
+.video-box {
+    max-width: 300px;
+    margin: auto;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.9);
+    justify-content:center;
+    align-items:center;
+}
+
+.close {
+    position:absolute;
+    top:20px;
+    right:20px;
+    font-size:30px;
+    cursor:pointer;
+}
+
+table {
+    width: 100%;
+    background: #111;
+}
+
+td {
+    border: 1px solid #333;
+    padding: 10px;
+}
+
+/* Social */
+.social {
+    text-align: center;
+}
+
+.social-box {
+    background: #111;
+    padding: 15px;
+    margin: 10px auto;
+    border-radius: 10px;
+    max-width: 300px;
+}
+
+.social-box img {
+    width: 30px;
+    margin-bottom: 10px;
+}
+
+.social-box a {
+    color: #00f7ff;
+    text-decoration: none;
+    display: block;
+    margin-top: 5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>Omar Mohamed Portfolio</nav>
+
+<div class="hero">
+<img src="Focused in the glow of technology.png">
+<h1>Omar Mohamed</h1>
+<p>Programmer | Video Editor | Robotics Engineer</p>
+</div>
+
+<section>
+<h2>My Info</h2>
+<table>
+<tr><td>Date of Birth</td><td>30/4/2009</td></tr>
+<tr><td>Phone</td><td>01558791003</td></tr>
+<tr><td>Email</td><td>engomarmohamed19@gmail.com</td></tr>
+<tr><td>Field</td><td>Programming & Robotics</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Certificates</h2>
+<div class="grid" id="certificates"></div>
+</section>
+
+<section>
+<h2>Competitions</h2>
+<div class="grid" id="competitions"></div>
+</section>
+
+<section>
+<h2>TV Appearances</h2>
+<div class="video-box">
+    <div class="card" onclick="openVideo()">
+        <video src="vvvv.mp4" muted></video>
+    </div>
+</div>
+</section>
+
+<section class="social">
+<h2>Social Media</h2>
+
+<div class="social-box">
+    <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png">
+    <h3>YouTube</h3>
+    <a href="https://www.youtube.com/channel/UC87H5Vyt4PkJrD6QIPxLv5g" target="_blank">
+        Open Channel
+    </a>
+</div>
+
+<div class="social-box">
+    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png">
+    <h3>Facebook</h3>
+    <a href="https://www.facebook.com/share/1FjRGo9k5C/" target="_blank">
+        Open Profile
+    </a>
+</div>
+
+<div class="social-box">
+    <img src="https://cdn-icons-png.flaticon.com/512/1384/1384014.png">
+    <h3>LinkedIn</h3>
+    <a href="https://www.linkedin.com/in/" target="_blank">
+        Open Profile
+    </a>
+</div>
+
+</section>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+<span class="close" onclick="closeModal()">×</span>
+<div id="modalContent"></div>
+</div>
+
+<script>
+
+let certificatesData = JSON.parse(localStorage.getItem("certificates")) || [];
+let competitionsData = JSON.parse(localStorage.getItem("competitions")) || [];
+
+function saveData() {
+    localStorage.setItem("certificates", JSON.stringify(certificatesData));
+    localStorage.setItem("competitions", JSON.stringify(competitionsData));
+}
+
+function renderImages(sectionId, dataArray) {
+    let section = document.getElementById(sectionId);
+
+    section.innerHTML = `
+    <label class="add-btn">
+        +
+        <input type="file" accept="image/*" onchange="addImage('${sectionId}', event)" hidden>
+    </label>
+    `;
+
+    dataArray.forEach((url) => {
+        let div = document.createElement("div");
+        div.className = "card";
+
+        let img = document.createElement("img");
+        img.src = url;
+
+        img.onclick = function(){
+            document.getElementById("modal").style.display="flex";
+            document.getElementById("modalContent").innerHTML = `<img src="${url}" style="max-width:80%">`;
+        }
+
+        div.appendChild(img);
+        section.appendChild(div);
+    });
+}
+
+function addImage(sectionId, event){
+    let file = event.target.files[0];
+    let reader = new FileReader();
+
+    reader.onload = function(){
+        if(sectionId === "certificates"){
+            certificatesData.push(reader.result);
+        } else {
+            competitionsData.push(reader.result);
+        }
+        saveData();
+        loadAll();
+    }
+
+    reader.readAsDataURL(file);
+}
+
+function openVideo(){
+    document.getElementById("modal").style.display = "flex";
+    document.getElementById("modalContent").innerHTML = `
+        <video src="vvvv.mp4" controls autoplay style="max-width:60%"></video>
+    `;
+}
+
+function loadAll(){
+    renderImages("certificates", certificatesData);
+    renderImages("competitions", competitionsData);
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display="none";
+    document.getElementById("modalContent").innerHTML = "";
+}
+
+loadAll();
+
+</script>
+
+</body>
+</html>
